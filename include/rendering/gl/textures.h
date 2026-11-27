@@ -62,18 +62,6 @@ void gas_gl_bind_texture_read(gas_gl_texture* texture, GLenum unit);
 void gas_gl_bind_texture_write(gas_gl_texture* texture, size_t unit);
 
 /**
- * @brief Updates a texture to a different size and data.
- *
- * @param[in] texture The texture to update completely.
- * @param[in] width The new width of the texture.
- * @param[in] height The new height of the texture.
- * @param[in] data The new pixel data to write in. RGBA8 format.
- *
- * @warning Is slower than gas_gl_update_subtexture, because it reallocated internal structures.
- */
-void gas_gl_update_texture(gas_gl_texture* texture, size_t width, size_t height, uint8_t* data);
-
-/**
  * @brief Updates part or all of a texture without rellocating.
  *
  * @param[in] texture The texture to update.

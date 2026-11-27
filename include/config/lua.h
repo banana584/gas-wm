@@ -7,7 +7,7 @@
 #include <lauxlib.h>
 #include <lualib.h>
 
-lua_State* lua_init_state();
+lua_State* lua_init_state(void);
 
 int lua_run_config(lua_State* L);
 

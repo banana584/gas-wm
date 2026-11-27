@@ -3,7 +3,7 @@
 #include <lua.h>
 #include <lualib.h>
 
-static const char* config_path() {
+static const char* config_path(void) {
     static char path[1024];
 
     snprintf(path, sizeof(path), "%s/.config/gas/config.lua", getenv("HOME"));
@@ -11,7 +11,7 @@ static const char* config_path() {
     return path;
 }
 
-lua_State* lua_init_state() {
+lua_State* lua_init_state(void) {
     lua_State* L = luaL_newstate();
     if (!L) {
         fprintf(stderr, "Failed to create new lua state");

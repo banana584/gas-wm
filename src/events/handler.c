@@ -17,7 +17,7 @@ static bool client_greater(void* left, void* right) {
 
 IMPL_HEAP(priority_heap, gas_event_client, false, client_less, client_greater)
 
-gas_event_handler* gas_events_create_handler() {
+gas_event_handler* gas_events_create_handler(void) {
     gas_event_handler* handler = (gas_event_handler*)malloc(sizeof(gas_event_handler));
     atomic_store(&handler->stop, false);
     handler->bitmap = UINT64_MAX;

@@ -79,7 +79,7 @@ typedef struct gas_event_handler {
  * @warning Must destroy the event_handler when it is finished.
  * @see gas_events_destroy_handler
  */
-gas_event_handler* gas_events_create_handler();
+gas_event_handler* gas_events_create_handler(void);
 
 /**
  * @brief Destroys an event handler.

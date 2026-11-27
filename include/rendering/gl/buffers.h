@@ -52,27 +52,6 @@ void gas_gl_delete_buffer(gas_gl_buffer* buffer);
 void gas_gl_bind_buffer(gas_gl_buffer* buffer);
 
 /**
- * @brief Reallocates a buffer and writes all data to it.
- *
- * @param[in] buffer The buffer to write to.
- * @param[in] size The size of the data being written in bytes.
- * @param[in] data The data to write into GPU memory.
- *
- * @warning Is slower than writing subdata, as this reallocates the whole GPU memory.
- */
-void gas_gl_write_buffer_data(gas_gl_buffer* buffer, size_t size, void* data);
-
-/**
- * @brief Writes data into part of a GPU buffer.
- *
- * @param[in] buffer The buffer to write data to.
- * @param[in] off The part of the buffer to start writing at.
- * @param[in] size The amount of data to write in bytes.
- * @param[in] data The data to write.
- */
-void gas_gl_write_buffer_subdata(gas_gl_buffer* buffer, size_t off, size_t size, void* data);
-
-/**
  * @brief Maps a buffer into a pointer that can be read like any other.
  *
  * @param[in] buffer The buffer whose contents will be mapped.

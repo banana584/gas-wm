@@ -155,7 +155,7 @@ typedef struct keyboard_handler {
     struct xkb_state* state;
 } keyboard_handler;
 
-keyboard_handler gas_keys_create();
+keyboard_handler gas_keys_create(void);
 
 void gas_keys_destroy(keyboard_handler* keys);
 

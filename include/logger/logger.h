@@ -56,13 +56,13 @@ typedef enum gas_logger_level {
 extern const char* log_level_strs[];
 
 #define _GAS_LOG_FORMAT_LIST(X) \
-X(NONE, $NONE) \
-X(DATETIME, $DATETIME) \
-X(LINE, $LINE) \
-X(FUNC, $FUNC) \
-X(FILE, $FILE) \
-X(LEVEL, $LEVEL) \
-X(MSG, $MSG)
+X(NONE, "$NONE") \
+X(DATETIME, "$DATETIME") \
+X(LINE, "$LINE") \
+X(FUNC, "$FUNC") \
+X(FILE, "$FILE") \
+X(LEVEL, "$LEVEL") \
+X(MSG, "$MSG")
 
 /**
  * @enum gas_logger_format
@@ -150,7 +150,7 @@ char* gas_logger_parse_format_str_impl(char* format, const gas_logger_level leve
  *
  * @return The current unexpanded format string.
 */
-char* gas_logger_get_format();
+char* gas_logger_get_format(void);
 
 /**
  * @brief Sets the current format string.

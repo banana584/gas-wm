@@ -31,7 +31,7 @@ typedef struct name { \
     gas_heap_less_than less; \
     gas_heap_greater_than greater; \
 } name; \
-name name##_create(); \
+name name##_create(void); \
 void name##_destroy(name* heap); \
 int name##_resize(name* heap, size_t cap); \
 int name##_grow(name* heap); \
@@ -40,7 +40,7 @@ type name##_peek(name* heap); \
 type name##_pop(name* heap);
 
 #define IMPL_HEAP(name, type, max, func_less, func_greater) \
-name name##_create() { \
+name name##_create(void) { \
     name heap = { .cap = _GAS_HEAP_START }; \
 \
     if (max) { \

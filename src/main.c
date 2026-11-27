@@ -54,7 +54,7 @@ static bool greater(void* left, void* right) {
 DECLARE_HEAP(int_heap, int)
 IMPL_HEAP(int_heap, int, false, less, greater)
 
-int main() {
+int main(void) {
     int_heap heap = int_heap_create();
 
     int val = 1;

@@ -13,7 +13,7 @@ const keyname mods[GAS_NUM_MODS] = {
     #undef X
 };
 
-keyboard_handler gas_keys_create() {
+keyboard_handler gas_keys_create(void) {
     keyboard_handler keys;
 
     keys.udev = udev_new();

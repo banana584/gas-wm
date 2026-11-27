@@ -26,7 +26,7 @@ typedef struct name { \
     size_t right; \
     name##_free free; \
 } name; \
-name name##_create(); \
+name name##_create(void); \
 void name##_destroy(name* slots); \
 int name##_resize(name* slots, size_t cap); \
 int name##_grow(name* slots); \
@@ -38,7 +38,7 @@ type name##_pop(name* slots, size_t idx);
 
 #define IMPL_SLOT_MAP(name, type) \
 IMPL_VECTOR(name##_free, size_t) \
-name name##_create() { \
+name name##_create(void) { \
     name slots = { .cap = _GAS_SLOT_MAP_START }; \
     slots.free = name##_free_create(); \
     for (size_t i = 0; i < slots.cap; i++) { \

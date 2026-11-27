@@ -31,7 +31,7 @@ typedef struct name { \
     size_t count; \
     size_t front; \
 } name; \
-name name##_create(); \
+name name##_create(void); \
 void name##_destroy(name* queue); \
 int name##_resize(name* queue, size_t cap); \
 int name##_grow(name* queue); \
@@ -41,7 +41,7 @@ type name##_pop(name* queue); \
 type name##_peek(name* queue);
 
 #define IMPL_QUEUE(name, type) \
-name name##_create() { \
+name name##_create(void) { \
     name queue = { .cap = _GAS_QUEUE_START }; \
     queue.arr = (type*)malloc(sizeof(type) * queue.cap); \
 \

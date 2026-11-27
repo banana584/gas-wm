@@ -23,7 +23,7 @@ typedef struct name { \
     size_t cap; \
 } name; \
 \
-name name##_create(); \
+name name##_create(void); \
 void name##_destroy(name* vec); \
 void name##_reset(name* vec); \
 int name##_resize(name* vec, size_t cap); \
@@ -35,7 +35,7 @@ size_t name##_push(name* vec, type* val); \
 type name##_pop(name* vec, size_t idx); \
 
 #define IMPL_VECTOR(name, type) \
-name name##_create() { \
+name name##_create(void) { \
     name vec = {0}; \
     vec.arr = (type*)malloc(sizeof(type) * _GAS_VECTOR_START); \
     vec.cap = _GAS_VECTOR_START; \

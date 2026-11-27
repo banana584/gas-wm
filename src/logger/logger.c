@@ -9,7 +9,7 @@ const char* log_level_strs[] = {
 };
 
 const char* log_format_strs[] = {
-    #define X(name, format) #format,
+    #define X(name, format) format,
     _GAS_LOG_FORMAT_LIST(X)
     #undef X
 };
@@ -68,7 +68,7 @@ char* gas_logger_parse_format_str_impl(char* format, const gas_logger_level leve
     size_t buf_size = 0;
     
     char* end = format + strlen(format);
-    while (format < end) {
+    while (format < end && buf_size < _GAS_LOG_MAX_LEN) {
         gas_logger_format type = gas_logger_parse_format(format);
         if (type == GAS_LOG_FORMAT_NONE) {
             if (*format != '\n') {
@@ -86,11 +86,13 @@ char* gas_logger_parse_format_str_impl(char* format, const gas_logger_level leve
         
         format += strlen(log_format_strs[type]);
     }
+
+    buf[buf_size] = '\0';
     
     return buf;
 }
 
-char* gas_logger_get_format() {
+char* gas_logger_get_format(void) {
     return log_format;
 }
 

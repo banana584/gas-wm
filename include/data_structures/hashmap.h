@@ -30,7 +30,7 @@ typedef struct name { \
     name##_entry* buckets; \
 } name; \
 \
-name name##_create(); \
+name name##_create(void); \
 void name##_destroy(name* map); \
 bool name##_resize(name* map, const size_t count); \
 bool name##_grow(name* map); \
@@ -39,7 +39,7 @@ void name##_set(name* map, const char* key, type* val); \
 type name##_get(name* map, const char* key, bool* found);
 
 #define IMPL_HASHMAP(name, type) \
-name name##_create() { \
+name name##_create(void) { \
     name map = { .cap = _GAS_HASHMAP_START }; \
 \
     map.buckets = (name##_entry*)malloc(sizeof(name##_entry) * map.cap); \
