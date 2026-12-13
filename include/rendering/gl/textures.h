@@ -6,20 +6,54 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <unistd.h>
+#include <EGL/egl.h>
 #include <GLES3/gl32.h>
 #include <GLES2/gl2ext.h>
+
+#define _GAS_GL_TEXTURE_FUNC_LIST(X) \
+    X(PFNGLGENTEXTURESPROC, glGenTextures) \
+    X(PFNGLBINDTEXTUREPROC, glBindTexture) \
+    X(PFNGLTEXPARAMETERIPROC, glTexParameteri) \
+    X(PFNGLTEXIMAGE2DPROC, glTexImage2D) \
+    X(PFNGLGENERATEMIPMAPPROC, glGenerateMipmap) \
+    X(PFNGLDELETETEXTURESPROC, glDeleteTextures) \
+    X(PFNGLACTIVETEXTUREPROC, glActiveTexture) \
+    X(PFNGLBINDIMAGETEXTUREPROC, glBindImageTexture) \
+    X(PFNGLTEXSUBIMAGE2DPROC, glTexSubImage2D)
+
+#define X(type, name) type name;
+
+/**
+ * @struct gas_gl_texture_funcs
+ * @brief Represents functions required for textures.
+*/
+typedef struct gas_gl_texture_funcs {
+    _GAS_GL_TEXTURE_FUNC_LIST(X)
+} gas_gl_texture_funcs;
+
+#undef X
+
+/**
+ * @brief Loads every function required for textures.
+ *
+ * @return The loaded texture functions.
+*/
+gas_gl_texture_funcs gas_gl_discover_texture_funcs();
 
 /**
  * @struct gas_gl_texture
  * @brief Represents a texture that can be binded for reading or writing.
  */
 typedef struct gas_gl_texture {
-    /** OpenGL id of texture. */
+    /**< The texture functiosn required. */
+    gas_gl_texture_funcs* funcs;
+    
+    /**< OpenGL id of texture. */
     GLuint id;
 
-    /** Width of image data. */
+    /**< Width of image data. */
     size_t width;
-    /** Height of image data. */
+    /**< Height of image data. */
     size_t height;
 } gas_gl_texture;
 
@@ -30,13 +64,13 @@ typedef struct gas_gl_texture {
  * @param[in] filter OpenGL filter parameter. GL_NEAREST leads to blockier images and GL_LINEAR leads to smoother boundaries between pixels.
  * @param[in] width The width of image data given.
  * @param[in] height The height of image data given.
- * @param[in] data The RGBA8 image data.
+ * @param[in] funcs The texture functions required.
  * @return The created texture with specified parameters and pixel data.
  *
  * @warning Created texture must be destroyed with gas_gl_delete_texture.
  * @see gas_gl_delete_texture.
  */
-gas_gl_texture gas_gl_create_texture(GLint wrap, GLint filter, size_t width, size_t height, uint8_t* data);
+gas_gl_texture gas_gl_create_texture(GLint wrap, GLint filter, size_t width, size_t height, gas_gl_texture_funcs* funcs);
 
 /**
  * @brief Deletes a texture from OpenGL.

@@ -6,32 +6,63 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <unistd.h>
+#include <EGL/egl.h>
 #include <GLES3/gl32.h>
 #include <GLES2/gl2ext.h>
+
+#define _GAS_GL_VERTEX_ARRAY_FUNC_LIST(X) \
+    X(PFNGLGENVERTEXARRAYSPROC, glGenVertexArrays) \
+    X(PFNGLDELETEVERTEXARRAYSPROC, glDeleteVertexArrays) \
+    X(PFNGLBINDVERTEXARRAYPROC, glBindVertexArray) \
+    X(PFNGLVERTEXATTRIBPOINTERPROC, glVertexAttribPointer) \
+    X(PFNGLENABLEVERTEXATTRIBARRAYPROC, glEnableVertexAttribArray)
+
+#define X(type, name) type name;
+
+/**
+ * @struct gas_gl_vertex_array_funcs
+ * @brief Represents every function required for vertex arrays.
+*/
+typedef struct gas_gl_vertex_array_funcs {
+    _GAS_GL_VERTEX_ARRAY_FUNC_LIST(X)
+} gas_gl_vertex_array_funcs;
+
+#undef X
+
+/**
+ * @brief Loads every vertex array function.
+ *
+ * @return The loaded vertex array functions.
+*/
+gas_gl_vertex_array_funcs gas_gl_discover_vertex_array_funcs();
 
 /**
  * @struct gas_gl_vertex_array
  * @brief Describes a vertex array used to descrive layout of the vertex buffer.
  */
 typedef struct gas_gl_vertex_array {
-    /** OpenGL id of vertex array. */
+    /**< The vertex array functions required. */
+    gas_gl_vertex_array_funcs* funcs;
+
+    /**< OpenGL id of vertex array. */
     GLuint id;
 
-    /** Current attribute number. Starts at 0 and increases when attributes are added. */
+    /**< Current attribute number. Starts at 0 and increases when attributes are added. */
     size_t current_attrib;
-    /** Current offset pointer. Starts at 0 and increased based on the size of attributes. */
+    /**< Current offset pointer. Starts at 0 and increased based on the size of attributes. */
     size_t current_off;
 } gas_gl_vertex_array;
 
 /**
  * @brief Creates a new vertex array with no attributes.
  *
+ * @param[in] funcs The vertex array functions to use.
  * @return The created vertex array.
  *
  * @warning Vertex array must be deleted with gas_gl_delete_vertex_array.
  * @see gas_gl_delete_vertex_array.
  */
-gas_gl_vertex_array gas_gl_create_vertex_array();
+gas_gl_vertex_array gas_gl_create_vertex_array(gas_gl_vertex_array_funcs* funcs);
 
 /**
  * @brief Deletes a vertex array from OpenGL.

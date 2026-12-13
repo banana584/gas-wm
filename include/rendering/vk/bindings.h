@@ -141,7 +141,7 @@ typedef struct gas_vk_binding {
  * @param[in] device The device used to create/destroy the binding.
  * @param[in] layout The layout describing shader input.
  * @param[in] pool The pool used to allocate the binding.
- * @param[in] The loaded binding funcs to be used.
+ * @param[in] funcs The loaded binding funcs to be used.
  *
  * @return The created binding.
 */

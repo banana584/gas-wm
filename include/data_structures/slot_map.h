@@ -62,6 +62,8 @@ int name##_resize(name* slots, size_t cap) { \
         return -1; \
     } \
 \
+    memset(ptr + slots->cap, 0, sizeof(type) * (cap - slots->cap)); \
+\
     slots->arr = ptr; \
     slots->cap = cap; \
     return 0; \

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <string.h>
 #include <stdbool.h>
 #include <string.h>
 #include <ctype.h>
@@ -48,6 +49,10 @@ name name##_create(void) { \
         map.cap = 0; \
     } \
 \
+    for (size_t i = 0; i < map.cap; i++) { \
+	map.buckets[i] = (name##_entry){NULL, (type)0, NULL}; \
+    } \
+\
     return map; \
 } \
 void name##_destroy(name* map) { \
@@ -77,7 +82,11 @@ bool name##_resize(name* map, const size_t count) { \
         return false; \
     } \
 \
-    map->count = count; \
+    for (size_t i = map->cap; i < count; i++) { \
+	map->buckets[i] = (name##_entry){NULL, (type)0, NULL}; \
+    } \
+\
+    map->cap = count; \
     map->buckets = ptr; \
     return true; \
 } \

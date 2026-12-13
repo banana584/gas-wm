@@ -79,7 +79,7 @@ void gas_vk_submit_cmd_buffer(gas_vk_cmd_buffer* buffer) {
 	.pCommandBuffers = &buffer->buffer
     };
 
-    buffer->funcs->vkQueueSubmit(buffer->device->graphics_queue, 1, &info, VK_NULL_HANDLE);
+    buffer->funcs->vkQueueSubmit(buffer->device->graphics_queue, 1, &info, buffer->device->fence);
 }
 
 void gas_vk_reset_cmd_buffer(gas_vk_cmd_buffer* buffer) {

@@ -1,6 +1,12 @@
 #include "../../../include/rendering/vk/buffers.h"
 
-#define X(name) funcs.name = (PFN_##name)device->ctx->getDeviceProcAddr(device->logical, #name);
+#define X(name) do { \
+    if (strcmp(#name, "vkGetPhysicalDeviceMemoryProperties") == 0) { \
+	funcs.name = (PFN_##name)device->ctx->getInstanceProcAddr(device->ctx->instance, #name); \
+    } else { \
+	funcs.name = (PFN_##name)device->ctx->getDeviceProcAddr(device->logical, #name); \
+    } \
+} while (0);
 
 gas_vk_buffer_funcs gas_vk_discover_buffer_funcs(gas_vk_device* device) {
     gas_vk_buffer_funcs funcs = {0};

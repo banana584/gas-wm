@@ -15,12 +15,12 @@ static void setup_monitor(gas_device_handler* handler) {
 
 static void handle_event(gas_event_handler* events, gas_event_client* client) {
     (void)events;
-    size_t count;
+    uint64_t count;
     read(client->self, &count, sizeof(size_t));
     gas_device_handler* handler = client->data;
 
     while (count > 0) {
-        ssize_t size = read(client->self, &count, sizeof(size_t));
+        ssize_t size = read(client->self, &count, sizeof(count));
         if (size == -1) {
             if (errno == EAGAIN) {
                 break;
@@ -43,6 +43,7 @@ static void handle_event(gas_event_handler* events, gas_event_client* client) {
             if (ref.count-- == 0 || ref.count == 0) {
                 udev_device_unref(ref.device);
                 ref.device = NULL;
+		ref_vector_set(&handler->references, event.idx, &ref);
                 ref_vector_pop(&handler->references, event.idx);
             }
         }
@@ -56,14 +57,14 @@ static void handle_device(gas_device_handler* handler, struct udev_device* devic
 
     gas_device_event event = { .type = GAS_DEVICE_EVENT_ADD, .idx = idx };
 
-    size_t val = 1;
+    uint64_t val = 1;
 
     for (size_t i = 0; i < handler->listeners.cap; i++) {
         gas_device_listener listener = listener_vector_get(&handler->listeners, i);
 
         if (!listener.client) continue;
 
-        write(listener.client->self, &val, sizeof(size_t));
+        write(listener.client->self, &val, sizeof(val));
     }
 
     ref.count = handler->listeners.count;
@@ -118,6 +119,13 @@ gas_device_handler* gas_devices_create_handler(gas_event_handler* events) {
 }
 
 void gas_devices_destroy_handler(gas_device_handler* handler) {
+    for (size_t i = 0; i < handler->references.cap; i++) {
+	gas_device_reference ref = ref_vector_get(&handler->references, i);
+	if (ref.device && (ref.count > 0 || ref.recieved > 0)) {
+	    udev_device_unref(ref.device);
+	}
+    }
+
     ref_vector_destroy(&handler->references);
     listener_vector_destroy(&handler->listeners);
     event_queue_destroy(&handler->incoming);

@@ -10,19 +10,18 @@
 #include <errno.h>
 #include <xf86drm.h>
 #include <xf86drmMode.h>
-#include <drm/drm_fourcc.h>
 #include <gbm.h>
 #include <vulkan/vulkan.h>
+#include "../drm/drm.h"
 
 /**
  * @struct gas_vk_context
  * @brief Represents a Vulkan context.
 */
 typedef struct gas_vk_context {
-    /**< File descriptor of DRM device. */
-    int fd;
-    /**< GBM device. */
-    struct gbm_device* gbm;
+    /**< DRM context used to display to monitor. */
+    gas_drm_buffer* drm;
+
     /**< Vulkan .so library. */
     void* lib;
 
@@ -41,11 +40,11 @@ typedef struct gas_vk_context {
 /**
  * @brief Creates a Vulkan context.
  *
- * @param[in] path The path to the DRM device.
+ * @param[in] drm The DRM buffer to use in the context.
  *
  * @return The created Vulkan context.
 */
-gas_vk_context gas_vk_create_context(const char* path);
+gas_vk_context gas_vk_create_context(gas_drm_buffer* drm);
 
 /**
  * @brief Deletes a Vulkan context.

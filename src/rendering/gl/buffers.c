@@ -1,34 +1,42 @@
 #include "../../../include/rendering/gl/buffers.h"
-#include <GLES3/gl32.h>
 
-gas_gl_buffer gas_gl_create_buffer(GLenum type, size_t size, GLenum usage) {
-    gas_gl_buffer buffer;
-    buffer.type = type;
-    buffer.usage = usage;
-    buffer.size = size;
+#define X(type, name) funcs.name = (type)eglGetProcAddress(#name);
 
-    glGenBuffers(1, &buffer.id);
+gas_gl_buffer_funcs gas_gl_discover_buffer_funcs() {
+    gas_gl_buffer_funcs funcs = {0};
+
+    _GAS_GL_BUFFER_FUNC_LIST(X)
+
+    return funcs;
+}
+
+#undef X
+
+gas_gl_buffer gas_gl_create_buffer(GLenum type, size_t size, GLenum usage, gas_gl_buffer_funcs* funcs) {
+    gas_gl_buffer buffer = { .type = type, .usage = usage, .size = size, .funcs = funcs };
+
+    funcs->glGenBuffers(1, &buffer.id);
     gas_gl_bind_buffer(&buffer);
 
-    glBufferData(buffer.type, size, NULL, usage);
+    funcs->glBufferData(buffer.type, size, NULL, usage);
 
     return buffer;
 }
 
 void gas_gl_delete_buffer(gas_gl_buffer* buffer) {
-    glDeleteBuffers(1, &buffer->id);
+    buffer->funcs->glDeleteBuffers(1, &buffer->id);
 }
 
 void gas_gl_bind_buffer(gas_gl_buffer* buffer) {
-    glBindBuffer(buffer->type, buffer->id);
+    buffer->funcs->glBindBuffer(buffer->type, buffer->id);
 }
 
 void* gas_gl_map_buffer(gas_gl_buffer* buffer, size_t off, size_t size, GLbitfield access) {
     gas_gl_bind_buffer(buffer);
 
-    return glMapBufferRange(buffer->type, off, size, access);
+    return buffer->funcs->glMapBufferRange(buffer->type, off, size, access);
 }
 
 void gas_gl_unmap_buffer(gas_gl_buffer* buffer) {
-    glUnmapBuffer(buffer->type);
+    buffer->funcs->glUnmapBuffer(buffer->type);
 }

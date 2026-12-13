@@ -83,7 +83,7 @@ void gas_vk_delete_render_pass(gas_vk_render_pass* render_pass) {
     render_pass->funcs->vkDestroyRenderPass(render_pass->device->logical, render_pass->pass, NULL);
 }
 
-gas_vk_pipeline gas_vk_create_graphics_pipeline(gas_vk_device* device, gas_vk_pipeline_layout* layout, gas_vk_render_pass* render_pass, gas_vk_vertex_layout* vertex_layout, gas_vk_shader* vert, gas_vk_shader* frag, int width, int height, gas_vk_pipeline_funcs* funcs) {
+gas_vk_pipeline gas_vk_create_graphics_pipeline(gas_vk_device* device, gas_vk_pipeline_layout* layout, gas_vk_render_pass* render_pass, gas_vk_vertex_layout* vertex_layout, gas_vk_shader* vert, gas_vk_shader* frag, gas_vk_pipeline_funcs* funcs) {
     gas_vk_graphics_pipeline pipeline = { .funcs = funcs, .device = device, .layout = layout, .render_pass = render_pass };
 
     VkPipelineShaderStageCreateInfo stages[2] = {0};
@@ -133,15 +133,15 @@ gas_vk_pipeline gas_vk_create_graphics_pipeline(gas_vk_device* device, gas_vk_pi
     VkViewport viewport = {
 	.x = 0.0f,
 	.y = 0.0f,
-	.width = width,
-	.height = height,
+	.width = device->ctx->drm->mode.hdisplay,
+	.height = device->ctx->drm->mode.vdisplay,
 	.minDepth = 0.0f,
 	.maxDepth = 1.0f
     };
 
     VkRect2D scissor = {
 	.offset = {0, 0},
-	.extent = {width, height}
+	.extent = {device->ctx->drm->mode.hdisplay, device->ctx->drm->mode.vdisplay}
     };
 
     VkPipelineViewportStateCreateInfo viewport_state = {
@@ -156,7 +156,7 @@ gas_vk_pipeline gas_vk_create_graphics_pipeline(gas_vk_device* device, gas_vk_pi
 	.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
 	.polygonMode = VK_POLYGON_MODE_FILL,
 	.cullMode = VK_CULL_MODE_BACK_BIT,
-	.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE,
+	.frontFace = VK_FRONT_FACE_CLOCKWISE,
 	.lineWidth = 1.0f,
     };
 
@@ -198,6 +198,9 @@ gas_vk_pipeline gas_vk_create_graphics_pipeline(gas_vk_device* device, gas_vk_pi
     funcs->vkCreateGraphicsPipelines(device->logical, VK_NULL_HANDLE, 1, &info, NULL, &pipeline.pipeline);
 
     free(attributes);
+
+    gas_vk_delete_shader(vert);
+    gas_vk_delete_shader(frag);
 
     gas_vk_pipeline ret = { .type = GAS_VK_GRAPHICS_PIPELINE, .graphics = pipeline };
 

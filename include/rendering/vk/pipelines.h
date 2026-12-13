@@ -106,7 +106,7 @@ typedef struct gas_vk_vertex_attribute {
     VkFormat format;
     /**< Offset into vertex data in bytes. */
     uint32_t offset;
-    /**> Location number, same as in shader. */
+    /**< Location number, same as in shader. */
     uint32_t location;
 } gas_vk_vertex_attribute;
 
@@ -191,12 +191,10 @@ typedef struct gas_vk_pipeline {
  * @param[in] vertex_layout The layout for the vertex shader input.
  * @param[in] vert The vertex shader used, is not deleted.
  * @param[in] frag The fragment shader used, is not deleted.
- * @param[in] width The width of the rendering surface.
- * @param[in] height The height of the rendering surface.
  * @param[in] funcs The functions used for the pipeline.
  * @return The created graphics pipeline.
 */
-gas_vk_pipeline gas_vk_create_graphics_pipeline(gas_vk_device* device, gas_vk_pipeline_layout* layout, gas_vk_render_pass* render_pass, gas_vk_vertex_layout* vertex_layout, gas_vk_shader* vert, gas_vk_shader* frag, int width, int height, gas_vk_pipeline_funcs* funcs);
+gas_vk_pipeline gas_vk_create_graphics_pipeline(gas_vk_device* device, gas_vk_pipeline_layout* layout, gas_vk_render_pass* render_pass, gas_vk_vertex_layout* vertex_layout, gas_vk_shader* vert, gas_vk_shader* frag, gas_vk_pipeline_funcs* funcs);
 
 /**
  * @brief Creates a compute pipeline.

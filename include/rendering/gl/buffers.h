@@ -6,21 +6,53 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <unistd.h>
+#include <EGL/egl.h>
+#include <EGL/eglext.h>
 #include <GLES3/gl32.h>
 #include <GLES2/gl2ext.h>
+
+#define _GAS_GL_BUFFER_FUNC_LIST(X) \
+    X(PFNGLGENBUFFERSPROC, glGenBuffers) \
+    X(PFNGLBUFFERDATAPROC, glBufferData) \
+    X(PFNGLDELETEBUFFERSPROC, glDeleteBuffers) \
+    X(PFNGLBINDBUFFERPROC, glBindBuffer) \
+    X(PFNGLMAPBUFFERRANGEPROC, glMapBufferRange) \
+    X(PFNGLUNMAPBUFFERPROC, glUnmapBuffer)
+
+#define X(type, name) type name;
+
+/**
+ * @struct gas_gl_buffer_funcs
+ * @brief Represents every OpenGL function needed for buffers.
+*/
+typedef struct gas_gl_buffer_funcs {
+    _GAS_GL_BUFFER_FUNC_LIST(X)
+} gas_gl_buffer_funcs;
+
+#undef X
+
+/**
+ * @brief Loads every function needed for buffers.
+ *
+ * @return The loaded buffer functions.
+*/
+gas_gl_buffer_funcs gas_gl_discover_buffer_funcs();
 
 /**
  * @struct gas_gl_buffer
  * @brief Represents a GPU buffer from OpenGL.
  */
 typedef struct gas_gl_buffer {
-    /** OpenGL id of buffer. */
+    /**< Functions needed for buffers. */
+    gas_gl_buffer_funcs* funcs;
+
+    /**< OpenGL id of buffer. */
     GLuint id;
-    /** Type of buffer. For example, SSBO, UBO, VBO, etc. */
+    /**< Type of buffer. For example, SSBO, UBO, VBO, etc. */
     GLenum type;
-    /** Usage of buffer. Passed to OpenGL to determine parameters such as memory placement. */
+    /**< Usage of buffer. Passed to OpenGL to determine parameters such as memory placement. */
     GLenum usage;
-    /** Size of buffer to allocate on GPU. */
+    /**< Size of buffer to allocate on GPU. */
     size_t size;
 } gas_gl_buffer;
 
@@ -30,12 +62,13 @@ typedef struct gas_gl_buffer {
  * @param[in] type The type of buffer to create. For example, VBO, SSBO, etc.
  * @param[in] size The size to allocate for the buffer in bytes.
  * @param[in] usage The usage flag passed to OpenGL.
+ * @param[in] funcs The functions to use for buffers.
  * @return The created buffer.
  *
  * @warning Must be deleted after use by gas_gl_delete_buffer.
  * @see gas_gl_delete_buffer
  */
-gas_gl_buffer gas_gl_create_buffer(GLenum type, size_t size, GLenum usage);
+gas_gl_buffer gas_gl_create_buffer(GLenum type, size_t size, GLenum usage, gas_gl_buffer_funcs* funcs);
 
 /**
  * @brief Deletes a buffer from OpenGL and GPU memory.

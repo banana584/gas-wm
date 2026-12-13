@@ -68,6 +68,7 @@ typedef struct gas_vk_buffer {
  * @param[in] device The device used to create the buffer.
  * @param[in] size The size (in bytes) to allocate.
  * @param[in] flags The vulkan usage flags.
+ * @param[in] type The type of buffer, only needed if the buffer will be binded in a shader (such as binding a UBO or SSBO).
  * @param[in] properties The vulkan memory properties.
  * @param[in] funcs The loaded buffer functions to use.
  *

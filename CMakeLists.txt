@@ -12,13 +12,37 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(LUA REQUIRED lua5.4)
 pkg_check_modules(LIBSEAT REQUIRED libseat)
 pkg_check_modules(EGL REQUIRED IMPORTED_TARGET egl)
+pkg_check_modules(DRM REQUIRED IMPORTED_TARGET libdrm)
+pkg_check_modules(GBM REQUIRED IMPORTED_TARGET gbm)
 
 function(config_target target)
     target_include_directories(${target} PRIVATE include)
     target_compile_features(${target} PRIVATE c_std_11)
     set_target_properties(${target} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
-    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Werror)
 endfunction()
+
+find_program(GLSLC glslc REQUIRED)
+
+set(SHADER_SOURCE_DIR "${CMAKE_SOURCE_DIR}/shaders")
+set(SHADER_BINARY_DIR "${CMAKE_BINARY_DIR}/shaders")
+set(SHADER_OUTPUT_DIR "$<TARGET_FILE_DIR:compositor>/shaders")
+
+file(MAKE_DIRECTORY ${SHADER_BINARY_DIR}/gl)
+file(MAKE_DIRECTORY ${SHADER_BINARY_DIR}/vk)
+
+foreach(SHADER tri.vert tri.frag)
+    set(SOURCE_SHADER "${SHADER_SOURCE_DIR}/vk/${SHADER}")
+    set(SPIRV_SHADER "${SHADER_BINARY_DIR}/vk/${SHADER}.spv")
+    add_custom_command(OUTPUT "${SPIRV_SHADER}" COMMAND ${GLSLC} "${SOURCE_SHADER}" -o "${SPIRV_SHADER}" DEPENDS "${SOURCE_SHADER}" VERBATIM)
+
+    list(APPEND SPIRV_FILES "${SPIRV_SHADER}")
+    list(APPEND GLSL_FILES "${SHADER_SOURCE_DIR}/gl/${SHADER}")
+endforeach()
+
+add_custom_target(shaders ALL DEPENDS ${SPIRV_FILES})
+
+add_custom_command(TARGET shaders POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory "${SHADER_OUTPUT_DIR}/gl" COMMAND ${CMAKE_COMMAND} -E copy_if_different ${GLSL_FILES} "${SHADER_OUTPUT_DIR}/gl" VERBATIM)
 
 add_library(logger SHARED
     src/logger/logger.c
@@ -54,6 +78,12 @@ config_target(config)
 target_include_directories(config PUBLIC ${LUA_INCLUDE_DIRS})
 target_link_libraries(config PUBLIC ${LUA_LIBRARIES})
 
+add_library(drm SHARED
+    src/rendering/drm/drm.c
+)
+config_target(drm)
+target_link_libraries(drm PRIVATE events PkgConfig::DRM PkgConfig::GBM)
+
 add_library(gl SHARED
     src/rendering/gl/shaders.c
     src/rendering/gl/programs.c
@@ -63,8 +93,8 @@ add_library(gl SHARED
     src/rendering/gl/loading.c
     src/rendering/gl/drawing.c
 )
-config_target(config)
-target_link_libraries(gl PRIVATE data_structures PkgConfig::EGL)
+config_target(gl)
+target_link_libraries(gl PRIVATE data_structures PkgConfig::EGL drm)
 
 add_library(vk SHARED
     src/rendering/vk/loading.c
@@ -77,11 +107,16 @@ add_library(vk SHARED
     src/rendering/vk/textures.c
     src/rendering/vk/drawing.c
 )
-config_target(config)
-target_link_libraries(vk PRIVATE ${CMAKE_DL_LIBS})
+config_target(vk)
+target_link_libraries(vk PRIVATE ${CMAKE_DL_LIBS} PkgConfig::DRM PkgConfig::GBM)
+
+add_library(files SHARED
+    src/files/files.c
+)
+config_target(files)
 
 add_executable(compositor
     src/main.c
 )
 config_target(compositor)
-target_link_libraries(compositor PRIVATE udev config devices events logger)
+target_link_libraries(compositor PRIVATE udev config devices events logger gl vk drm files PkgConfig::EGL)
