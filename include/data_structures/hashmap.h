@@ -37,7 +37,7 @@ bool name##_resize(name* map, const size_t count); \
 bool name##_grow(name* map); \
 bool name##_shrink(name* map); \
 void name##_set(name* map, const char* key, type* val); \
-type name##_get(name* map, const char* key, bool* found);
+type* name##_get(name* map, const char* key);
 
 #define IMPL_HASHMAP(name, type) \
 name name##_create(void) { \
@@ -50,7 +50,7 @@ name name##_create(void) { \
     } \
 \
     for (size_t i = 0; i < map.cap; i++) { \
-	map.buckets[i] = (name##_entry){NULL, (type)0, NULL}; \
+	memset(&map.buckets[i], 0, sizeof(name##_entry)); \
     } \
 \
     return map; \
@@ -83,7 +83,7 @@ bool name##_resize(name* map, const size_t count) { \
     } \
 \
     for (size_t i = map->cap; i < count; i++) { \
-	map->buckets[i] = (name##_entry){NULL, (type)0, NULL}; \
+	memset(&ptr[i], 0, sizeof(name##_entry)); \
     } \
 \
     map->cap = count; \
@@ -115,8 +115,13 @@ void name##_set(name* map, const char* key, type* val) { \
 \
     while (current) { \
         if (!current->key) { \
-            current->key = strdup(key); \
+	    size_t len = strlen(key) + 1; \
+	    current->key = (char*)malloc(len); \
+	    memcpy(current->key, key, len); \
             current->value = *val; \
+\
+	    map->count++; \
+\
             return; \
         } \
 \
@@ -128,27 +133,24 @@ void name##_set(name* map, const char* key, type* val) { \
         current = current->next; \
     } \
 } \
-type name##_get(name* map, const char* key, bool* found) {\
+type* name##_get(name* map, const char* key) {\
     uint64_t idx = hash(key) % map->cap; \
 \
     name##_entry* current = &map->buckets[idx]; \
 \
     while (current) { \
         if (!current->key) { \
-            *found = false; \
-            return (type)0; \
+            return NULL; \
         } \
 \
         if (strcmp(current->key, key) == 0) { \
-            *found = true; \
-            return current->value; \
+            return &current->value; \
         } \
 \
         current = current->next; \
     } \
 \
-    *found = false; \
-    return (type)0; \
+    return NULL; \
 } \
 
 #endif

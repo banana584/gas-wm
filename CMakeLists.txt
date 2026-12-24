@@ -120,3 +120,11 @@ add_executable(compositor
 )
 config_target(compositor)
 target_link_libraries(compositor PRIVATE udev config devices events logger gl vk drm files PkgConfig::EGL)
+
+add_executable(shell
+    src/shell_vars/vars.c
+    src/parsers/shell_commands/commands.c
+    src/shell.c
+)
+config_target(shell)
+target_link_libraries(shell PRIVATE data_structures)
