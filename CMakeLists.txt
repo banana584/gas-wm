@@ -44,6 +44,12 @@ add_custom_target(shaders ALL DEPENDS ${SPIRV_FILES})
 
 add_custom_command(TARGET shaders POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory "${SHADER_OUTPUT_DIR}/gl" COMMAND ${CMAKE_COMMAND} -E copy_if_different ${GLSL_FILES} "${SHADER_OUTPUT_DIR}/gl" VERBATIM)
 
+add_library(malloc SHARED
+    src/allocators/heap.c
+    src/allocators/malloc.c
+)
+config_target(malloc)
+
 add_library(logger SHARED
     src/logger/logger.c
 )
