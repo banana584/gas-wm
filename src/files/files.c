@@ -1,11 +1,5 @@
 #include "../../include/files/files.h"
 
-static char* strdup(const char* str) {
-    char* s = (char*)malloc(strlen(str) + 1);
-    memcpy(s, str, strlen(str));
-    return s;
-}
-
 gas_files_file gas_files_open(char* filename, int flags) {
     gas_files_file file = { .filename = strdup(filename) };
 
