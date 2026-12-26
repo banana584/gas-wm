@@ -18,7 +18,7 @@ pkg_check_modules(GBM REQUIRED IMPORTED_TARGET gbm)
 function(config_target target)
     target_include_directories(${target} PRIVATE include)
     target_compile_features(${target} PRIVATE c_std_11)
-    set_target_properties(${target} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    set_target_properties(${target} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS ON)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror)
 endfunction()
 
@@ -121,8 +121,19 @@ add_library(files SHARED
 )
 config_target(files)
 
+add_library(packages SHARED
+    src/packages/packages.c
+)
+config_target(packages)
+
 add_executable(compositor
     src/main.c
 )
 config_target(compositor)
 target_link_libraries(compositor PRIVATE udev config devices events logger gl vk drm files PkgConfig::EGL)
+
+add_executable(pkg
+    src/pkgs.c
+)
+config_target(pkg)
+target_link_libraries(pkg PRIVATE packages)
