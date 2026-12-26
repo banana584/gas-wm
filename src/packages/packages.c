@@ -1,5 +1,11 @@
 #include "../../include/packages/packages.h"
 
+#define X(upper, lower) #lower,
+static char* download_modes[] = {
+    _GAS_PACKAGES_DOWNLOAD_MODE_LIST(X)
+};
+#undef X
+
 static char* copy_str(const char* s) {
     size_t len = strlen(s) + 1;
     char* str = (char*)malloc(len);
@@ -151,7 +157,8 @@ static int pkg_load(char* name, gas_packages_pkg* pkg) {
         "echo \"$name\";"
         "echo \"$version\";"
         "echo \"${source[@]}\";"
-        "echo \"${depends[@]}\"",
+        "echo \"${depends[@]}\";"
+	"echo \"${mode}\";",
         GAS_PACKAGES_PORTS,
         name
     );
@@ -165,6 +172,16 @@ static int pkg_load(char* name, gas_packages_pkg* pkg) {
     read_line(pipe, pkg->version, sizeof(pkg->version));
     read_line(pipe, pkg->source, sizeof(pkg->source));
     read_line(pipe, pkg->depends, sizeof(pkg->depends));
+
+    char mode_str[64];
+    read_line(pipe, mode_str, sizeof(mode_str));
+
+    for (size_t i = 0; i < GAS_PACKAGES_DOWNLOAD_MODE_COUNT; i++) {
+	if (strcmp(mode_str, download_modes[i]) == 0) {
+	    pkg->mode = (gas_packages_download_mode)i;
+	    break;
+	}
+    }
     
     pclose(pipe);
 
@@ -193,10 +210,20 @@ static int run(char* argv[], char* dir) {
     return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
-static int fetch(char* url, char* dir) {
-    char* argv[] = { "curl", "-fL", "-#", "-O", url, NULL };
-
-    return run(argv, dir);
+static int fetch(char* url, char* dir, gas_packages_download_mode mode) {
+    switch (mode) {
+	case GAS_DOWNLOAD_CURL: ;
+	    char* curl_argv[] = { "curl", "-fL", "-#", "-O", url, NULL };
+	    return run(curl_argv, dir);
+	
+	case GAS_DOWNLOAD_GIT: ;
+	    char* git_argv[] = { "git", "clone", url, NULL };
+	    return run(git_argv, dir);
+	
+	default:
+	    fprintf(stderr, "Invalid download mode\n");
+	    return -1;
+    }
 }
 
 static int build(gas_packages_pkg* pkg) {
@@ -213,13 +240,15 @@ static int build(gas_packages_pkg* pkg) {
 
     if (run(clean, NULL) != 0 || run(make_dirs, NULL) != 0) return -1;
 
-    if (fetch(pkg->source, src_dir) != 0) return -1;
+    if (fetch(pkg->source, src_dir, pkg->mode) != 0) return -1;
 
-    char* tarball = strrchr(pkg->source, '/') + 1;
+    if (pkg->mode == GAS_DOWNLOAD_CURL) {
+	char* tarball = strrchr(pkg->source, '/') + 1;
 
-    char* extract[] = { "tar", "-xf", tarball, NULL };
+	char* extract[] = { "tar", "-xf", tarball, NULL };
 
-    if (run(extract, src_dir) != 0) return -1;
+	if (run(extract, src_dir) != 0) return -1;
+    }
 
     char command[512];
     snprintf(command, sizeof(command), "set -e; . %s/%s/Pkgfile; build", GAS_PACKAGES_PORTS, pkg->name);
@@ -239,8 +268,15 @@ void gas_packages_edit_pkg(char* name) {
 	return;
     }
 
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/%s", GAS_PACKAGES_PORTS, name);
+
+    mkdir(path, 0664);
+
     char file[1024];
-    snprintf(file, sizeof(file), "%s/%s/Pkgfile", GAS_PACKAGES_PORTS, name);
+    snprintf(file, sizeof(file) - strlen(path), "%s/Pkgfile", path);
+
+    fclose(fopen(file, "a"));
 
     char* argv[] = { editor, file, NULL };
     run(argv, NULL);
