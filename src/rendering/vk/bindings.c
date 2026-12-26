@@ -68,8 +68,8 @@ void gas_vk_delete_binding_pool(gas_vk_binding_pool* pool) {
     pool->funcs->vkDestroyDescriptorPool(pool->device->logical, pool->pool, NULL);
 }
 
-gas_vk_binding gas_vk_create_binding(gas_vk_device* device, VkDescriptorSetLayout layout, gas_vk_binding_pool* pool, gas_vk_binding_funcs* funcs) {
-    gas_vk_binding binding = { .device = device, .pool = pool, .funcs = funcs };
+gas_vk_binding gas_vk_create_binding(gas_vk_device* device, uint32_t point, VkDescriptorSetLayout layout, gas_vk_binding_pool* pool, gas_vk_binding_funcs* funcs) {
+    gas_vk_binding binding = { .device = device, .pool = pool, .binding = point, .funcs = funcs };
 
     VkDescriptorSetAllocateInfo info = {
 	.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
@@ -81,6 +81,21 @@ gas_vk_binding gas_vk_create_binding(gas_vk_device* device, VkDescriptorSetLayou
     funcs->vkAllocateDescriptorSets(device->logical, &info, &binding.descriptor);
 
     return binding;
+}
+
+void gas_vk_bind_binding(gas_vk_binding* binding, gas_vk_pipeline* pipeline, gas_vk_cmd_buffer* buffer) {
+    VkPipelineBindPoint point;
+    gas_vk_pipeline_layout* layout;
+
+    if (pipeline->type == GAS_VK_GRAPHICS_PIPELINE) {
+	point = VK_PIPELINE_BIND_POINT_GRAPHICS;
+	layout = pipeline->graphics.layout;
+    } else {
+	point = VK_PIPELINE_BIND_POINT_COMPUTE;
+	layout = pipeline->compute.layout;
+    }
+
+    binding->funcs->vkCmdBindDescriptorSets(buffer->buffer, point, layout->layout, 0, 1, &binding->descriptor, 0, NULL);
 }
 
 void gas_vk_delete_binding(gas_vk_binding* binding) {

@@ -16,6 +16,7 @@
     X(PFNGLBUFFERDATAPROC, glBufferData) \
     X(PFNGLDELETEBUFFERSPROC, glDeleteBuffers) \
     X(PFNGLBINDBUFFERPROC, glBindBuffer) \
+    X(PFNGLBINDBUFFERBASEPROC, glBindBufferBase) \
     X(PFNGLMAPBUFFERRANGEPROC, glMapBufferRange) \
     X(PFNGLUNMAPBUFFERPROC, glUnmapBuffer)
 
@@ -83,6 +84,8 @@ void gas_gl_delete_buffer(gas_gl_buffer* buffer);
  * @param[in] buffer The buffer to bind.
  */
 void gas_gl_bind_buffer(gas_gl_buffer* buffer);
+
+void gas_gl_bind_buffer_base(gas_gl_buffer* buffer, size_t point);
 
 /**
  * @brief Maps a buffer into a pointer that can be read like any other.

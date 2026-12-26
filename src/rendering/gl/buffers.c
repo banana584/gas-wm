@@ -31,6 +31,10 @@ void gas_gl_bind_buffer(gas_gl_buffer* buffer) {
     buffer->funcs->glBindBuffer(buffer->type, buffer->id);
 }
 
+void gas_gl_bind_buffer_base(gas_gl_buffer* buffer, size_t point) {
+    buffer->funcs->glBindBufferBase(buffer->type, point, buffer->id);
+}
+
 void* gas_gl_map_buffer(gas_gl_buffer* buffer, size_t off, size_t size, GLbitfield access) {
     gas_gl_bind_buffer(buffer);
 

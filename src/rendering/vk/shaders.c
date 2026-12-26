@@ -12,8 +12,8 @@ gas_vk_shader_funcs gas_vk_discover_shader_funcs(gas_vk_device* device) {
 
 #undef X
 
-gas_vk_shader gas_vk_load_shader(gas_vk_device* device, const char* filename, gas_vk_shader_funcs* funcs) {
-    gas_vk_shader shader = { .filename = filename, .device = device, .funcs = funcs };
+gas_vk_shader gas_vk_load_shader(gas_vk_device* device, const char* filename, gas_vk_shader_type type, gas_vk_shader_funcs* funcs) {
+    gas_vk_shader shader = { .filename = filename, .type = type, .device = device, .funcs = funcs };
 
     FILE* file = fopen(filename, "rb");
     if (!file) {

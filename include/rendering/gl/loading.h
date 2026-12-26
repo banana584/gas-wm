@@ -74,7 +74,7 @@ typedef struct gas_gl_context {
     gas_drm_buffer* drm;
 
     /**< True if EGL was fully initialized. */
-    bool egl_initialized;
+    bool initialized;
 } gas_gl_context;
 
 /**

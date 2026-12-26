@@ -6,11 +6,14 @@
 #include <string.h>
 #include "loading.h"
 #include "devices.h"
+#include "pipelines.h"
+#include "command_buffers.h"
 
 #define _GAS_VK_BINDING_FUNC_LIST(X) \
     X(vkAllocateDescriptorSets) \
     X(vkFreeDescriptorSets) \
     X(vkCreateDescriptorSetLayout) \
+    X(vkCmdBindDescriptorSets) \
     X(vkDestroyDescriptorSetLayout)
 
 #define _GAS_VK_BINDING_POOL_FUNC_LIST(X) \
@@ -131,7 +134,6 @@ typedef struct gas_vk_binding {
 
     /**< The descriptor allocated by vulkan. */
     VkDescriptorSet descriptor;
-    /**< The binding number matching the shader. */
     uint32_t binding;
 } gas_vk_binding;
 
@@ -145,7 +147,9 @@ typedef struct gas_vk_binding {
  *
  * @return The created binding.
 */
-gas_vk_binding gas_vk_create_binding(gas_vk_device* device, VkDescriptorSetLayout layout, gas_vk_binding_pool* pool, gas_vk_binding_funcs* funcs);
+gas_vk_binding gas_vk_create_binding(gas_vk_device* device, uint32_t point, VkDescriptorSetLayout layout, gas_vk_binding_pool* pool, gas_vk_binding_funcs* funcs);
+
+void gas_vk_bind_binding(gas_vk_binding* binding, gas_vk_pipeline* pipeline, gas_vk_cmd_buffer* buffer);
 
 /**
  * @brief Deletes a binding.

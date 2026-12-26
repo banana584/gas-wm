@@ -114,7 +114,7 @@ add_library(vk SHARED
     src/rendering/vk/drawing.c
 )
 config_target(vk)
-target_link_libraries(vk PRIVATE ${CMAKE_DL_LIBS} PkgConfig::DRM PkgConfig::GBM)
+target_link_libraries(vk PRIVATE ${CMAKE_DL_LIBS} drm)
 
 add_library(files SHARED
     src/files/files.c

@@ -12,10 +12,19 @@ gas_gl_vertex_array_funcs gas_gl_discover_vertex_array_funcs() {
 
 #undef X
 
-gas_gl_vertex_array gas_gl_create_vertex_array(gas_gl_vertex_array_funcs* funcs) {
+gas_gl_vertex_array gas_gl_create_vertex_array(gas_gl_vertex_array_funcs* funcs, gas_gl_vertex_layout* layout) {
     gas_gl_vertex_array array = { .funcs = funcs };
 
     funcs->glGenVertexArrays(1, &array.id);
+
+    gas_gl_bind_vertex_array(&array);
+
+    for (size_t i = 0; i < layout->attribute_count; i++) {
+	gas_gl_vertex_attribute attrib = layout->attributes[i];
+
+	funcs->glVertexAttribPointer(attrib.location, attrib.amount, attrib.type, GL_FALSE, layout->stride, (void*)attrib.off);
+	funcs->glEnableVertexAttribArray(attrib.location);
+    }
 
     return array;
 }
@@ -28,11 +37,11 @@ void gas_gl_bind_vertex_array(gas_gl_vertex_array* array) {
     array->funcs->glBindVertexArray(array->id);
 }
 
-void gas_gl_vertex_array_add_attrib(gas_gl_vertex_array* array, GLenum type, size_t amount, size_t stride) {
+/*
+void gas_gl_vertex_array_add_attrib(gas_gl_vertex_array* array, gas_gl_vertex_attribute* attrib) {
     gas_gl_bind_vertex_array(array);
 
-    array->funcs->glVertexAttribPointer(array->current_attrib, amount, type, GL_FALSE, stride, (void*)array->current_off);
-    array->funcs->glEnableVertexAttribArray(array->current_attrib++);
-
-    array->current_off += stride;
+    array->funcs->glVertexAttribPointer(attrib->location, attrib->amount, attrib->type, GL_FALSE, attrib->stride, (void*)attrib->off);
+    array->funcs->glEnableVertexAttribArray(attrib->location);
 }
+*/

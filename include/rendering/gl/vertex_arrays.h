@@ -46,12 +46,21 @@ typedef struct gas_gl_vertex_array {
 
     /**< OpenGL id of vertex array. */
     GLuint id;
-
-    /**< Current attribute number. Starts at 0 and increases when attributes are added. */
-    size_t current_attrib;
-    /**< Current offset pointer. Starts at 0 and increased based on the size of attributes. */
-    size_t current_off;
 } gas_gl_vertex_array;
+
+typedef struct gas_gl_vertex_attribute {
+    GLenum type;
+    size_t amount;
+    size_t location;
+    size_t off;
+} gas_gl_vertex_attribute;
+
+typedef struct gas_gl_vertex_layout {
+    size_t stride;
+    size_t attribute_count;
+
+    gas_gl_vertex_attribute* attributes;
+} gas_gl_vertex_layout;
 
 /**
  * @brief Creates a new vertex array with no attributes.
@@ -62,7 +71,7 @@ typedef struct gas_gl_vertex_array {
  * @warning Vertex array must be deleted with gas_gl_delete_vertex_array.
  * @see gas_gl_delete_vertex_array.
  */
-gas_gl_vertex_array gas_gl_create_vertex_array(gas_gl_vertex_array_funcs* funcs);
+gas_gl_vertex_array gas_gl_create_vertex_array(gas_gl_vertex_array_funcs* funcs, gas_gl_vertex_layout* layout);
 
 /**
  * @brief Deletes a vertex array from OpenGL.
@@ -86,6 +95,6 @@ void gas_gl_bind_vertex_array(gas_gl_vertex_array* array);
  * @param[in] amount How many items in the vertex buffer makes 1 element.
  * @param[in] stride How far to step forward to get to the next element.
  */
-void gas_gl_vertex_array_add_attrib(gas_gl_vertex_array* array, GLenum type, size_t amount, size_t stride);
+void gas_gl_vertex_array_add_attrib(gas_gl_vertex_array* array, gas_gl_vertex_attribute* attrib);
 
 #endif

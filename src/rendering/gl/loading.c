@@ -114,7 +114,7 @@ gas_gl_context gas_gl_create_context(gas_drm_buffer* drm) {
 	close(fd);
     }
 
-    ctx.egl_initialized = true;
+    ctx.initialized = true;
 
     return ctx;
 
@@ -153,7 +153,7 @@ void gas_gl_delete_context(gas_gl_context* ctx) {
 
 	if (ctx->ctx != EGL_NO_CONTEXT) eglDestroyContext(ctx->egl, ctx->ctx);
 
-	if (ctx->egl_initialized) eglTerminate(ctx->egl);
+	if (ctx->initialized) eglTerminate(ctx->egl);
     }
 
     memset(ctx, 0, sizeof(*ctx));

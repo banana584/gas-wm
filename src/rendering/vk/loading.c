@@ -24,15 +24,27 @@ gas_vk_context gas_vk_create_context(gas_drm_buffer* drm) {
     };
 
     ctx.instance = VK_NULL_HANDLE;
-    ctx.createInstance(&create_info, NULL, &ctx.instance);
+    VkResult res = ctx.createInstance(&create_info, NULL, &ctx.instance);
+    if (res != VK_SUCCESS) {
+	fprintf(stderr, "Failed to create Vulkan instance");
+	goto fail;
+    }
 
     ctx.getDeviceProcAddr = (PFN_vkGetDeviceProcAddr)ctx.getInstanceProcAddr(ctx.instance, "vkGetDeviceProcAddr");
     ctx.destroyInstance = (PFN_vkDestroyInstance)ctx.getInstanceProcAddr(ctx.instance, "vkDestroyInstance");
 
+    ctx.initialized = true;
+
+    return ctx;
+
+fail:
+    gas_vk_delete_context(&ctx);
     return ctx;
 }
 
 void gas_vk_delete_context(gas_vk_context* ctx) {
-    ctx->destroyInstance(ctx->instance, NULL);
+    if (ctx->initialized) ctx->destroyInstance(ctx->instance, NULL);
     dlclose(ctx->lib);
+
+    memset(ctx, 0, sizeof(*ctx));
 }

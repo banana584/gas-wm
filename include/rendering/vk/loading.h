@@ -35,6 +35,8 @@ typedef struct gas_vk_context {
     PFN_vkDestroyInstance destroyInstance;
     /**< Vulkan instance. */
     VkInstance instance;
+
+    bool initialized;
 } gas_vk_context;
 
 /**

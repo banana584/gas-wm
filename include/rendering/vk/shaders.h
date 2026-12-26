@@ -29,6 +29,12 @@ typedef struct gas_vk_shader_funcs {
 */
 gas_vk_shader_funcs gas_vk_discover_shader_funcs(gas_vk_device* device);
 
+typedef enum gas_vk_shader_type {
+    GAS_VK_VERT_SHADER,
+    GAS_VK_FRAG_SHADER,
+    GAS_VK_COMP_SHADER
+} gas_vk_shader_type;
+
 /**
  * @struct gas_vk_shader
  * @brief Represents a shader loaded from a file.
@@ -38,6 +44,8 @@ typedef struct gas_vk_shader {
     gas_vk_shader_funcs* funcs;
     /**< The device used to create/destroy the shader. */
     gas_vk_device* device;
+
+    gas_vk_shader_type type;
 
     /**< The name of the file where the shader was loaded from. */
     const char* filename;
@@ -53,7 +61,7 @@ typedef struct gas_vk_shader {
  * @param[in] funcs The loaded functions to use.
  * @return The loaded shader.
 */
-gas_vk_shader gas_vk_load_shader(gas_vk_device* device, const char* filename, gas_vk_shader_funcs* funcs);
+gas_vk_shader gas_vk_load_shader(gas_vk_device* device, const char* filename, gas_vk_shader_type type, gas_vk_shader_funcs* funcs);
 
 /**
  * @brief Deletes a shader.

@@ -282,8 +282,8 @@ int main(void) {
     gas_vk_cmd_pool_funcs cmd_pool_funcs = gas_vk_discover_cmd_pool_funcs(&device);
     gas_vk_cmd_buffer_funcs cmd_buffer_funcs = gas_vk_discover_cmd_buffer_funcs(&device);
 
-    gas_vk_shader vert = gas_vk_load_shader(&device, vert_path, &shader_funcs);
-    gas_vk_shader frag = gas_vk_load_shader(&device, frag_path, &shader_funcs);
+    gas_vk_shader vert = gas_vk_load_shader(&device, vert_path, GAS_VK_VERT_SHADER, &shader_funcs);
+    gas_vk_shader frag = gas_vk_load_shader(&device, frag_path, GAS_VK_FRAG_SHADER, &shader_funcs);
 
     gas_vk_pipeline_layout layout = gas_vk_create_pipeline_layout(&device, 0, NULL, &pipeline_funcs);
     gas_vk_render_pass render_pass = gas_vk_create_render_pass(&device, &pipeline_funcs);
