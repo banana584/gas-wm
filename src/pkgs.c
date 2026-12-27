@@ -11,12 +11,18 @@ int main(int argc, char* argv[]) {
     }
 
     if (strcmp(argv[1], "edit") == 0) {
-	gas_packages_edit_pkg(argv[2]);
+	for (int i = 2; i < argc; i++) {
+	    gas_packages_edit_pkg(argv[i]);
+	}
     } else if (strcmp(argv[1], "install") == 0) {
-	gas_packages_pkg pkg = gas_packages_load_pkg(argv[2]);
-	gas_packages_install(&pkg);
+	for (int i = 2; i < argc; i++) {
+	    gas_packages_pkg pkg = gas_packages_load_pkg(argv[2]);
+	    gas_packages_install(&pkg);
+	}
     } else if (strcmp(argv[1], "remove") == 0) {
-	gas_packages_remove(argv[2]);
+	for (int i = 2; i < argc; i++) {
+	    gas_packages_remove(argv[2]);
+	}
     } else {
 	goto usage;
     }
@@ -24,6 +30,6 @@ int main(int argc, char* argv[]) {
     return 0;
 
 usage:
-    fprintf(stderr, "%s: install|remove <package>\n", argv[0]);
+    fprintf(stderr, "%s: install|remove|edit <packages>\n", argv[0]);
     return -1;
 }
